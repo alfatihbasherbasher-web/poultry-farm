@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة مزارع الدواجن</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:    #C9A84C;
+    --gold-lt: #E8C96A;
+    --green:   #1B4D2E;
+    --green-md:#2E7D4F;
+    --green-lt:#4CAF76;
+    --cream:   #F9F5EE;
+    --dark:    #0F1F14;
+    --gray:    #6B7A6E;
+    --white:   #FFFFFF;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; width:100%; z-index:100;
+    background: rgba(15,31,20,0.96);
+    backdrop-filter: blur(12px);
+    padding: 0 5%;
+    display: flex; align-items:center; justify-content:space-between;
+    height: 70px;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+
+  .logo {
+    display:flex; align-items:center; gap:12px;
+  }
+  .logo-icon {
+    width:42px; height:42px;
+    background: linear-gradient(135deg,var(--gold),var(--gold-lt));
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px;
+  }
+  .logo-text {
+    font-family:'Tajawal',sans-serif;
+    color:var(--white);
+    font-size:16px;
+    font-weight:700;
+    line-height:1.3;
+  }
+  .logo-text span { color:var(--gold-lt); display:block; font-size:11px; font-weight:400; }
+
+  .nav-links { display:flex; gap:30px; list-style:none; }
+  .nav-links a {
+    color:rgba(255,255,255,0.8);
+    text-decoration:none;
+    font-size:14px;
+    font-weight:500;
+    transition:color .3s;
+  }
+  .nav-links a:hover { color:var(--gold-lt); }
+
+  .nav-cta {
+    background: linear-gradient(135deg,var(--gold),var(--gold-lt));
+    color:var(--dark) !important;
+    padding:9px 22px;
+    border-radius:8px;
+    font-weight:700 !important;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background:
+      linear-gradient(160deg, rgba(15,31,20,0.92) 0%, rgba(27,77,46,0.85) 60%, rgba(15,31,20,0.9) 100%),
+      url('https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1600&q=80') center/cover no-repeat;
+    display:flex; align-items:center;
+    padding: 120px 5% 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content:'';
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+
+  .hero-content { max-width:650px; position:relative; z-index:2; }
+
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(201,168,76,0.15);
+    border:1px solid rgba(201,168,76,0.4);
+    color:var(--gold-lt);
+    padding:7px 18px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:28px;
+  }
+  .hero-badge::before { content:'🌾'; }
+
+  .hero h1 {
+    font-family:'Tajawal',sans-serif;
+    font-size: clamp(36px,5vw,62px);
+    font-weight:900;
+    color:var(--white);
+    line-height:1.2;
+    margin-bottom:20px;
+  }
+  .hero h1 em {
+    font-style:normal;
+    color:var(--gold-lt);
+  }
+
+  .hero p {
+    font-size:17px;
+    color:rgba(255,255,255,0.75);
+    line-height:1.9;
+    margin-bottom:40px;
+    max-width:520px;
+  }
+
+  .hero-btns { display:flex; gap:16px; flex-wrap:wrap; }
+
+  .btn-primary {
+    background: linear-gradient(135deg,var(--gold),var(--gold-lt));
+    color:var(--dark);
+    padding:15px 35px;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:800;
+    text-decoration:none;
+    font-family:'Tajawal',sans-serif;
+    transition:transform .3s, box-shadow .3s;
+    box-shadow:0 4px 20px rgba(201,168,76,0.35);
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,168,76,0.5); }
+
+  .btn-outline {
+    border:2px solid rgba(255,255,255,0.4);
+    color:var(--white);
+    padding:13px 30px;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:600;
+    text-decoration:none;
+    font-family:'Tajawal',sans-serif;
+    transition:all .3s;
+  }
+  .btn-outline:hover { border-color:var(--gold-lt); color:var(--gold-lt); }
+
+  /* STATS BAR */
+  .stats-bar {
+    background:var(--dark);
+    padding:40px 5%;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+  }
+  .stat-item {
+    text-align:center;
+    padding:20px;
+    border-left:1px solid rgba(255,255,255,0.08);
+  }
+  .stat-item:last-child { border-left:none; }
+  .stat-num {
+    font-family:'Tajawal',sans-serif;
+    font-size:40px;
+    font-weight:900;
+    color:var(--gold-lt);
+    line-height:1;
+    margin-bottom:6px;
+  }
+  .stat-label {
+    color:rgba(255,255,255,0.6);
+    font-size:14px;
+  }
+
+  /* SECTION COMMON */
+  section { padding:90px 5%; }
+  .section-label {
+    display:inline-block;
+    color:var(--green-md);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  .section-title {
+    font-family:'Tajawal',sans-serif;
+    font-size: clamp(28px,3.5vw,44px);
+    font-weight:900;
+    color:var(--dark);
+    line-height:1.3;
+    margin-bottom:16px;
+  }
+  .section-sub {
+    font-size:16px;
+    color:var(--gray);
+    line-height:1.9;
+    max-width:560px;
+  }
+
+  /* FEATURES */
+  .features { background:var(--white); }
+  .features-header { text-align:center; margin-bottom:60px; }
+  .features-header .section-sub { margin:0 auto; }
+
+  .features-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:28px;
+  }
+
+  .feature-card {
+    background:var(--cream);
+    border:1px solid rgba(27,77,46,0.1);
+    border-radius:16px;
+    padding:36px 28px;
+    transition:transform .3s, box-shadow .3s, border-color .3s;
+    position:relative;
+    overflow:hidden;
+  }
+  .feature-card::before {
+    content:'';
+    position:absolute; top:0; right:0;
+    width:80px; height:80px;
+    background:linear-gradient(135deg,rgba(201,168,76,0.08),transparent);
+    border-radius:0 16px 0 80px;
+  }
+  .feature-card:hover {
+    transform:translateY(-6px);
+    box-shadow:0 20px 40px rgba(27,77,46,0.12);
+    border-color:var(--gold);
+  }
+
+  .feature-icon {
+    width:56px; height:56px;
+    background:linear-gradient(135deg,var(--green),var(--green-md));
+    border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    margin-bottom:20px;
+  }
+  .feature-card h3 {
+    font-family:'Tajawal',sans-serif;
+    font-size:20px;
+    font-weight:800;
+    color:var(--dark);
+    margin-bottom:10px;
+  }
+  .feature-card p {
+    font-size:14px;
+    color:var(--gray);
+    line-height:1.8;
+  }
+
+  /* HOW IT WORKS */
+  .how { background:var(--cream); }
+  .how-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:70px;
+    align-items:center;
+    margin-top:60px;
+  }
+  .how-steps { display:flex; flex-direction:column; gap:32px; }
+  .step {
+    display:flex; gap:20px; align-items:flex-start;
+  }
+  .step-num {
+    min-width:48px; height:48px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-lt));
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Tajawal',sans-serif;
+    font-size:20px;
+    font-weight:900;
+    color:var(--dark);
+  }
+  .step-content h4 {
+    font-family:'Tajawal',sans-serif;
+    font-size:18px;
+    font-weight:800;
+    color:var(--dark);
+    margin-bottom:6px;
+  }
+  .step-content p { font-size:14px; color:var(--gray); line-height:1.8; }
+
+  .how-visual {
+    background:linear-gradient(135deg,var(--green),var(--green-md));
+    border-radius:24px;
+    padding:40px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .dashboard-card {
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:12px;
+    padding:20px;
+    color:var(--white);
+  }
+  .dc-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .dc-label { font-size:13px; opacity:0.7; }
+  .dc-value { font-family:'Tajawal',sans-serif; font-size:28px; font-weight:900; color:var(--gold-lt); }
+  .dc-bar { height:6px; background:rgba(255,255,255,0.15); border-radius:3px; }
+  .dc-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--gold),var(--gold-lt)); }
+  .dc-row { display:flex; gap:10px; }
+  .dc-mini {
+    flex:1;
+    background:rgba(255,255,255,0.08);
+    border-radius:10px;
+    padding:14px;
+    text-align:center;
+    color:var(--white);
+  }
+  .dc-mini .icon { font-size:22px; margin-bottom:4px; }
+  .dc-mini .val { font-family:'Tajawal',sans-serif; font-size:18px; font-weight:800; color:var(--gold-lt); }
+  .dc-mini .lbl { font-size:11px; opacity:0.6; }
+
+  /* ROLES */
+  .roles { background:var(--dark); }
+  .roles .section-title { color:var(--white); }
+  .roles .section-label { color:var(--gold-lt); }
+  .roles-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+    margin-top:50px;
+  }
+  .role-card {
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px;
+    padding:36px 28px;
+    transition:border-color .3s, background .3s;
+  }
+  .role-card:hover {
+    border-color:var(--gold);
+    background:rgba(201,168,76,0.06);
+  }
+  .role-emoji { font-size:40px; margin-bottom:16px; display:block; }
+  .role-card h3 {
+    font-family:'Tajawal',sans-serif;
+    font-size:22px; font-weight:800;
+    color:var(--white);
+    margin-bottom:12px;
+  }
+  .role-list { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .role-list li {
+    display:flex; align-items:center; gap:8px;
+    font-size:14px; color:rgba(255,255,255,0.65);
+  }
+  .role-list li::before { content:'✓'; color:var(--gold-lt); font-weight:700; }
+
+  /* TIMELINE */
+  .timeline { background:var(--white); }
+  .timeline-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+    margin-top:60px;
+    position:relative;
+  }
+  .timeline-grid::before {
+    content:'';
+    position:absolute;
+    top:40px; right:12.5%; left:12.5%;
+    height:2px;
+    background:linear-gradient(90deg,var(--gold),var(--green));
+    z-index:0;
+  }
+  .tl-item { text-align:center; padding:0 20px; position:relative; z-index:1; }
+  .tl-dot {
+    width:80px; height:80px;
+    background:linear-gradient(135deg,var(--green),var(--green-md));
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px;
+    margin:0 auto 20px;
+    border:4px solid var(--white);
+    box-shadow:0 0 0 2px var(--green);
+  }
+  .tl-month {
+    font-family:'Tajawal',sans-serif;
+    font-size:14px; font-weight:800;
+    color:var(--gold);
+    margin-bottom:6px;
+  }
+  .tl-item h4 {
+    font-family:'Tajawal',sans-serif;
+    font-size:16px; font-weight:800;
+    color:var(--dark);
+    margin-bottom:6px;
+  }
+  .tl-item p { font-size:13px; color:var(--gray); line-height:1.7; }
+
+  /* CTA */
+  .cta-section {
+    background:linear-gradient(135deg,var(--green) 0%,var(--green-md) 50%,var(--green) 100%);
+    padding:90px 5%;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-section::before {
+    content:'';
+    position:absolute; inset:0;
+    background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .cta-section h2 {
+    font-family:'Tajawal',sans-serif;
+    font-size:clamp(28px,4vw,48px);
+    font-weight:900;
+    color:var(--white);
+    margin-bottom:16px;
+    position:relative;
+  }
+  .cta-section p {
+    font-size:17px; color:rgba(255,255,255,0.8);
+    max-width:500px; margin:0 auto 40px;
+    line-height:1.9; position:relative;
+  }
+  .cta-btns { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; position:relative; }
+
+  /* FOOTER */
+  footer {
+    background:var(--dark);
+    padding:50px 5% 30px;
+    border-top:1px solid rgba(201,168,76,0.2);
+  }
+  .footer-grid {
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr;
+    gap:50px;
+    margin-bottom:40px;
+  }
+  .footer-about .logo-text { font-size:20px; }
+  .footer-about p {
+    font-size:14px; color:rgba(255,255,255,0.5);
+    line-height:1.9; margin-top:16px;
+    max-width:300px;
+  }
+  .footer-col h4 {
+    font-family:'Tajawal',sans-serif;
+    color:var(--gold-lt);
+    font-size:15px; font-weight:700;
+    margin-bottom:16px;
+  }
+  .footer-col ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .footer-col ul a {
+    color:rgba(255,255,255,0.5);
+    text-decoration:none; font-size:14px;
+    transition:color .3s;
+  }
+  .footer-col ul a:hover { color:var(--gold-lt); }
+  .footer-bottom {
+    border-top:1px solid rgba(255,255,255,0.08);
+    padding-top:24px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:10px;
+  }
+  .footer-bottom p { color:rgba(255,255,255,0.35); font-size:13px; }
+  .tech-badges { display:flex; gap:10px; }
+  .tech-badge {
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.12);
+    color:rgba(255,255,255,0.5);
+    padding:4px 12px;
+    border-radius:6px;
+    font-size:12px;
+  }
+
+  @media(max-width:768px){
+    .features-grid,.roles-grid,.timeline-grid { grid-template-columns:1fr; }
+    .stats-bar { grid-template-columns:repeat(2,1fr); }
+    .how-grid { grid-template-columns:1fr; }
+    .footer-grid { grid-template-columns:1fr; }
+    .nav-links { display:none; }
+    .timeline-grid::before { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-icon">🐔</div>
+    <div class="logo-text">
+      نظام إدارة مزارع الدواجن
+      <span>Poultry Farm Management System</span>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">المميزات</a></li>
+    <li><a href="#how">كيف يعمل</a></li>
+    <li><a href="#roles">المستخدمون</a></li>
+    <li><a href="#timeline">الجدول الزمني</a></li>
+    <li><a href="#cta" class="nav-cta">ابدأ الآن</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">منصة إدارة المزارع الذكية</div>
+    <h1>أدر مزرعتك<br>بكفاءة <em>استثنائية</em></h1>
+    <p>
+      منصة رقمية متكاملة تجمع بين مراقبة البيئة الفورية وإدارة الإنتاج والتنبيهات الآلية
+      — كل ما تحتاجه لتشغيل مزرعتك بأعلى مستويات الكفاءة والأمان.
+    </p>
+    <div class="hero-btns">
+      <a href="#features" class="btn-primary">🚀 استكشف النظام</a>
+      <a href="#how" class="btn-outline">كيف يعمل؟</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">٩٨٪</div>
+    <div class="stat-label">دقة مراقبة البيئة</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">٤</div>
+    <div class="stat-label">أشهر للتطوير الكامل</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">٣</div>
+    <div class="stat-label">مستويات صلاحيات</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">٢٤/٧</div>
+    <div class="stat-label">مراقبة متواصلة</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-header">
+    <span class="section-label">المميزات الرئيسية</span>
+    <h2 class="section-title">كل ما تحتاجه في مكان واحد</h2>
+    <p class="section-sub">منصة شاملة صُممت لتلبية احتياجات مزارع الدواجن الحديثة من إدارة وتتبع ومراقبة</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🌡️</div>
+      <h3>مراقبة البيئة الفورية</h3>
+      <p>رصد مستمر لدرجات الحرارة والرطوبة داخل العنابر مع تنبيهات فورية عند أي تغيير مفاجئ</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>لوحة تحكم متكاملة</h3>
+      <p>واجهة إدارية شاملة لمتابعة حالة المزرعة كاملة من مكان واحد بتقارير تفصيلية دورية</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🍗</div>
+      <h3>تتبع دورات النمو</h3>
+      <p>سجل احترافي لتتبع مراحل نمو الدواجن ومعدلات الاستهلاك الغذائي وجداول التطعيم</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔔</div>
+      <h3>نظام التنبيهات الذكية</h3>
+      <p>إشعارات آلية عبر المنصة والبريد الإلكتروني عند اكتشاف أي شذوذ بيئي أو تشغيلي</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>إدارة المخزون والأعلاف</h3>
+      <p>قاعدة بيانات مركزية لتتبع مستويات الأعلاف والمستلزمات مع تقارير الاستهلاك التلقائية</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>إدارة المستخدمين</h3>
+      <p>نظام صلاحيات متعدد المستويات يضمن وصول كل مستخدم للمعلومات المناسبة لدوره فقط</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div>
+    <span class="section-label">آلية العمل</span>
+    <h2 class="section-title">من البيانات إلى القرار<br>في لحظات</h2>
+    <p class="section-sub">تصميم عملي متكامل يحول بيانات المزرعة إلى رؤى قابلة للتطبيق</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-steps">
+      <div class="step">
+        <div class="step-num">١</div>
+        <div class="step-content">
+          <h4>جمع البيانات</h4>
+          <p>تتصل أجهزة الاستشعار بالنظام وترسل قراءات درجة الحرارة والرطوبة تلقائياً</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">٢</div>
+        <div class="step-content">
+          <h4>تحليل ومعالجة</h4>
+          <p>يعالج النظام البيانات ويقارنها بالمعدلات المثلى ويكتشف أي شذوذ على الفور</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">٣</div>
+        <div class="step-content">
+          <h4>التنبيه الفوري</h4>
+          <p>يرسل النظام تنبيهات للمشرفين المعنيين عبر المنصة أو البريد الإلكتروني</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">٤</div>
+        <div class="step-content">
+          <h4>التقارير والقرارات</h4>
+          <p>تقارير دورية شاملة تساعد الإدارة على اتخاذ قرارات مبنية على البيانات الحقيقية</p>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual">
+      <div class="dashboard-card">
+        <div class="dc-top">
+          <span class="dc-label">🌡️ درجة الحرارة - العنبر أ</span>
+          <span style="color:#4CAF76;font-size:12px;">● مثالية</span>
+        </div>
+        <div class="dc-value">٢٤.٥ °م</div>
+        <div class="dc-bar" style="margin-top:10px;"><div class="dc-fill" style="width:72%"></div></div>
+      </div>
+      <div class="dc-row">
+        <div class="dc-mini">
+          <div class="icon">💧</div>
+          <div class="val">٦٥٪</div>
+          <div class="lbl">الرطوبة</div>
+        </div>
+        <div class="dc-mini">
+          <div class="icon">🐔</div>
+          <div class="val">٢٤٠٠</div>
+          <div class="lbl">إجمالي الطيور</div>
+        </div>
+        <div class="dc-mini">
+          <div class="icon">📦</div>
+          <div class="val">٨٧٪</div>
+          <div class="lbl">مستوى العلف</div>
+        </div>
+      </div>
+      <div class="dashboard-card">
+        <div class="dc-top">
+          <span class="dc-label">🔔 آخر التنبيهات</span>
+        </div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:2;">
+          ✅ درجة حرارة العنبر (أ) مستقرة<br>
+          ⚠️ مستوى العلف في العنبر (ب) - ٢٠٪<br>
+          ✅ جميع التطعيمات محدّثة
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section class="roles" id="roles">
+  <span class="section-label">إدارة المستخدمين</span>
+  <h2 class="section-title">ثلاثة مستويات،<br>صلاحيات واضحة</h2>
+  <div class="roles-grid">
+    <div class="role-card">
+      <span class="role-emoji">👨‍💼</span>
+      <h3>المدير العام</h3>
+      <ul class="role-list">
+        <li>إدارة كاملة للنظام</li>
+        <li>عرض جميع التقارير</li>
+        <li>إضافة وحذف المستخدمين</li>
+        <li>ضبط إعدادات التنبيهات</li>
+        <li>الوصول الكامل للبيانات</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <span class="role-emoji">👷</span>
+      <h3>المشرف</h3>
+      <ul class="role-list">
+        <li>مراقبة العنابر المسؤول عنها</li>
+        <li>إدخال بيانات التطعيم والنمو</li>
+        <li>استلام التنبيهات الفورية</li>
+        <li>رفع تقارير الحالة</li>
+        <li>إدارة سجلات الأعلاف</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <span class="role-emoji">🧑‍🌾</span>
+      <h3>العامل</h3>
+      <ul class="role-list">
+        <li>تسجيل العمليات اليومية</li>
+        <li>عرض مهام العمل</li>
+        <li>الإبلاغ عن المشكلات</li>
+        <li>متابعة الجداول اليومية</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline" id="timeline">
+  <div style="text-align:center;">
+    <span class="section-label">الجدول الزمني</span>
+    <h2 class="section-title">خطة تنفيذ واضحة</h2>
+    <p class="section-sub" style="margin:0 auto;">أربعة أشهر من التطوير المنهجي وفق منهجية Agile</p>
+  </div>
+  <div class="timeline-grid">
+    <div class="tl-item">
+      <div class="tl-dot">🔍</div>
+      <div class="tl-month">الشهر الأول</div>
+      <h4>التحليل والتصميم</h4>
+      <p>تحليل المتطلبات وتصميم قاعدة البيانات والهيكل العام</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">💻</div>
+      <div class="tl-month">الشهر الثاني</div>
+      <h4>التطوير</h4>
+      <p>بناء الواجهات والوحدات البرمجية الأساسية</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🔗</div>
+      <div class="tl-month">الشهر الثالث</div>
+      <h4>الدمج والاختبار</h4>
+      <p>ربط أجهزة الاستشعار واختبار النظام الكامل</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🎓</div>
+      <div class="tl-month">الشهر الرابع</div>
+      <h4>التقييم والتوثيق</h4>
+      <p>التقييم النهائي وإعداد التقرير الأكاديمي</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <h2>جاهز لتحويل مزرعتك<br>إلى نظام ذكي؟</h2>
+  <p>انضم إلى المنصة الآن واستفد من إمكانيات الإدارة الحديثة لمزرعتك</p>
+  <div class="cta-btns">
+    <a href="#" class="btn-primary">🚀 ابدأ الآن مجاناً</a>
+    <a href="#features" class="btn-outline" style="border-color:rgba(255,255,255,0.4);color:#fff;">تعرّف على المميزات</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-about">
+      <div class="logo">
+        <div class="logo-icon">🐔</div>
+        <div class="logo-text" style="color:#fff;">
+          نظام إدارة مزارع الدواجن
+          <span>Poultry Farm Management System</span>
+        </div>
+      </div>
+      <p>منصة رقمية متكاملة لإدارة مزارع الدواجن تجمع بين المراقبة الذكية وإدارة البيانات لضمان كفاءة الإنتاج</p>
+    </div>
+    <div class="footer-col">
+      <h4>روابط سريعة</h4>
+      <ul>
+        <li><a href="#features">المميزات</a></li>
+        <li><a href="#how">كيف يعمل</a></li>
+        <li><a href="#roles">المستخدمون</a></li>
+        <li><a href="#timeline">الجدول الزمني</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>التقنيات المستخدمة</h4>
+      <ul>
+        <li><a href="#">ASP.NET MVC 5</a></li>
+        <li><a href="#">SQL Server 2022</a></li>
+        <li><a href="#">Entity Framework 6</a></li>
+        <li><a href="#">Visual Studio 2017</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 نظام إدارة مزارع الدواجن — جميع الحقوق محفوظة</p>
+    <div class="tech-badges">
+      <span class="tech-badge">ASP.NET</span>
+      <span class="tech-badge">SQL Server</span>
+      <span class="tech-badge">IoT</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
